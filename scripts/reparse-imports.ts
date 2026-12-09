@@ -7,6 +7,7 @@ import type { ParsedTxLine } from '../lib/imports/parsers/types';
 import { parserOutputSchema } from '../lib/imports/parsers/types';
 import { resolveParser } from '../lib/imports/parsers/registry';
 import { normalizeDescription } from '../lib/imports/category-suggest';
+import { parserModelParams } from '../lib/imports/llm';
 
 /**
  * Re-parsea imports confirmados para detectar líneas truncadas.
@@ -34,7 +35,7 @@ async function main() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
-  const modelId = modelOverride ?? process.env.IMPORT_PARSER_MODEL_DEFAULT ?? 'claude-sonnet-4-6';
+  const modelId = modelOverride ?? process.env.IMPORT_PARSER_MODEL_DEFAULT ?? 'claude-sonnet-5-5';
 
   if (!directUrl || !supabaseUrl || !supabaseSecret || !anthropicKey) {
     throw new Error(
@@ -195,7 +196,7 @@ Reglas:
       // Parse with LLM
       const enrichedPrompt = parser.systemPrompt + '\n\n' + categoryBlock;
       const isCsv = imp.fileUrl.toLowerCase().endsWith('.csv');
-      const content: Anthropic.Messages.ContentBlockParam[] = [];
+      const content: Anthropic.Beta.Messages.BetaContentBlockParam[] = [];
       if (isCsv) {
         content.push({ type: 'text', text: parser.userPrompt });
         content.push({
@@ -214,9 +215,13 @@ Reglas:
         content.push({ type: 'text', text: parser.userPrompt });
       }
 
-      let response: Anthropic.Messages.Message;
+      let response: Anthropic.Beta.Messages.BetaMessage;
       try {
-        response = await anthropic.messages.create({
+        // Mismos parámetros por modelo que el parser de la app (thinking/effort/
+        // fallback en Sonnet 5.5), pero con el techo de 16k: este script no
+        // streamea y el SDK no acepta techos mayores sin streaming.
+        response = await anthropic.beta.messages.create({
+          ...parserModelParams(modelId),
           model: modelId,
           max_tokens: 16000,
           system: enrichedPrompt,
@@ -227,12 +232,19 @@ Reglas:
         continue;
       }
 
+      if (response.stop_reason === 'refusal') {
+        console.warn(
+          `[reparse]   ❌ REFUSED (${response.model}, categoría: ${response.stop_details?.category ?? 'sin categoría'})`,
+        );
+        continue;
+      }
+
       if (response.stop_reason === 'max_tokens') {
         console.warn(`[reparse]   ⚠️ TRUNCATED (${response.usage.output_tokens} output tokens)`);
       }
 
       const text = response.content
-        .filter((b): b is Anthropic.Messages.TextBlock => b.type === 'text')
+        .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === 'text')
         .map((b) => b.text)
         .join('');
 

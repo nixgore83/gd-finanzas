@@ -80,7 +80,7 @@ export function getBcraVariableId(): number {
 
 const importParserEnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(1),
-  IMPORT_PARSER_MODEL_DEFAULT: z.string().min(1).default('claude-sonnet-4-6'),
+  IMPORT_PARSER_MODEL_DEFAULT: z.string().min(1).default('claude-sonnet-5-5'),
   IMPORT_PARSER_MODEL_CHEAP: z.string().min(1).default('claude-haiku-4-5-20251001'),
 });
 export type ImportParserEnv = z.infer<typeof importParserEnvSchema>;
