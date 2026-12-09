@@ -4,7 +4,16 @@ import {
   isPdfFilename,
   lunesOverrideSchema,
   esResultadoParcial,
+  DEFAULT_LICITACIONES_MODEL,
 } from './licitaciones';
+
+describe('DEFAULT_LICITACIONES_MODEL', () => {
+  // claude-sonnet-4-5 se retiró el 2026-11-30 y los jobs fallaban con 404.
+  it('no apunta a un modelo retirado', () => {
+    expect(DEFAULT_LICITACIONES_MODEL).not.toBe('claude-sonnet-4-5');
+    expect(DEFAULT_LICITACIONES_MODEL).toBe('claude-sonnet-4-6');
+  });
+});
 
 describe('esResultadoParcial', () => {
   it('true cuando se procesaron menos de los que se subieron', () => {

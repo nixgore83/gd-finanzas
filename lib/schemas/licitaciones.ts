@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
-/** Modelo de extracción por default (lo que usa procesar.py hoy). El microservicio
- *  lo puede sobreescribir vía env var LICITACIONES_MODEL; este es el fallback que
- *  registramos cuando la respuesta no informa cuál usó. */
-export const DEFAULT_LICITACIONES_MODEL = 'claude-sonnet-4-5';
+/** Modelo de extracción por default (espejo del default de procesar.py). El
+ *  microservicio lo puede sobreescribir vía env var LICITACIONES_MODEL; este es el
+ *  fallback que registramos cuando la respuesta no informa cuál usó.
+ *  claude-sonnet-4-5 se retiró el 2026-11-30 (la API devuelve 404). */
+export const DEFAULT_LICITACIONES_MODEL = 'claude-sonnet-4-6';
 
 /** Bucket de Storage del módulo. Constante client-safe (la usa el form para la
  *  subida directa con signed URLs). */
