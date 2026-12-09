@@ -47,7 +47,7 @@
     "oauth:google-token": "tsx scripts/oauth-google-token.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.97.1",
+    "@anthropic-ai/sdk": "^0.137.0",
     "@hookform/resolvers": "^3.10.0",
     "@pdfsmaller/pdf-decrypt": "^1.0.1",
     "@radix-ui/react-label": "^2.1.0",
