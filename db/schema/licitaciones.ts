@@ -41,7 +41,7 @@ export const licitacionesJobs = pgTable(
     // header X-Warnings del micro (ASCII, truncados); nunca traen signed URLs.
     pdfErrors: jsonb('pdf_errors').$type<LicitacionPdfError[]>(),
     // Modelo usado por el microservicio (lo reporta en la respuesta). Default de
-    // negocio: claude-sonnet-4-5 (ver lib/schemas/licitaciones).
+    // negocio: claude-sonnet-4-6 (ver lib/schemas/licitaciones).
     modelo: text('modelo').notNull(),
     // Override de la fecha del lunes objetivo (equivale al flag --lunes del
     // script). Null = próximo lunes calculado por el microservicio.

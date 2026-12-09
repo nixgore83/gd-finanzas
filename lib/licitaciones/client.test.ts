@@ -37,7 +37,7 @@ describe('procesarLicitaciones', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(new Uint8Array([9, 9, 9]), {
         status: 200,
-        headers: { 'x-model-used': 'claude-sonnet-4-5' },
+        headers: { 'x-model-used': 'claude-sonnet-4-6' },
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
@@ -46,7 +46,7 @@ describe('procesarLicitaciones', () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(Array.from(r.xlsx)).toEqual([9, 9, 9]);
-      expect(r.model).toBe('claude-sonnet-4-5');
+      expect(r.model).toBe('claude-sonnet-4-6');
     }
     // Verificá URL + auth header + body JSON con las signed URLs (no multipart).
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -141,7 +141,7 @@ describe('procesarLicitaciones — resultado parcial', () => {
       'fetch',
       vi.fn().mockResolvedValue(
         okResponse({
-          'x-model-used': 'claude-sonnet-4-5',
+          'x-model-used': 'claude-sonnet-4-6',
           'x-pdfs-recibidos': '5',
           'x-pdfs-ok': '5',
           'x-pdfs-fallidos': '0',
